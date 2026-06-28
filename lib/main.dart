@@ -65,7 +65,6 @@ class _TodoHomePageState extends State<TodoHomePage> {
               ),
               TextField(
                 controller: descriptionController,
-                autofocus: true,
                 decoration: const InputDecoration(
                   hintText: 'Optional'
                 ),
@@ -97,6 +96,12 @@ class _TodoHomePageState extends State<TodoHomePage> {
     );
   }
 
+  void _deleteTask(Task task) {
+    setState(() {
+      _tasks.remove(task);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -105,20 +110,37 @@ class _TodoHomePageState extends State<TodoHomePage> {
       ),
       body: ListView(
         children: _tasks.map((task) {
-          return ListTile(
-            title: Text(
-              task.title,
-              style: TextStyle(
-                decoration: task.isDone ? TextDecoration.lineThrough : null,
-                color: task.isDone ? Colors.grey : null,
+          return Dismissible(
+            key: ValueKey(task),
+            direction: DismissDirection.endToStart,
+            background: Container(
+              color: Colors.red,
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 20),
+              child: const Icon(Icons.delete, color: Colors.white),
+            ),
+            onDismissed: (direction) {
+              _deleteTask(task);
+            },
+            child: ListTile(
+              title: Text(
+                task.title,
+                style: TextStyle(
+                  decoration: task.isDone ? TextDecoration.lineThrough : null,
+                  color: task.isDone ? Colors.grey : null,
+                ),
               ),
+              subtitle: task.description != null ? Text(task.description!) : null,
+              leading: Icon(
+                task.isDone ? Icons.check_circle : Icons.circle_outlined,
+                color: task.isDone ? Colors.green : null,
+              ),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _deleteTask(task),
+              ),
+              onTap: () => _toggleTask(task),
             ),
-            subtitle: task.description != null ? Text(task.description!) : null,
-            leading: Icon(
-              task.isDone ? Icons.check_circle : Icons.circle_outlined,
-              color: task.isDone ? Colors.green : null,
-            ),
-            onTap: () => _toggleTask(task),
           );
         }).toList(),
       ),
