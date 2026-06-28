@@ -44,6 +44,59 @@ class _TodoHomePageState extends State<TodoHomePage> {
     });
   }
 
+  void _showAddTaskDialog() {
+    final TextEditingController titleController = TextEditingController();
+    final TextEditingController descriptionController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('New Task'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: titleController,
+                autofocus: true,
+                decoration: const InputDecoration(
+                hintText: 'Enter task title',
+                ),
+              ),
+              TextField(
+                controller: descriptionController,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: 'Optional'
+                ),
+              ),
+            ],
+          ),
+          /* */
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                final String title = titleController.text.trim();
+                final String description = descriptionController.text.trim();
+                if (title.isNotEmpty) {
+                  setState(() {
+                    _tasks.add(Task(title: title, description: description.isNotEmpty ? description : null));
+                  });
+                }
+                Navigator.pop(context);
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -68,6 +121,10 @@ class _TodoHomePageState extends State<TodoHomePage> {
             onTap: () => _toggleTask(task),
           );
         }).toList(),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddTaskDialog,
+        child: const Icon(Icons.add),
       ),
     );
   }
